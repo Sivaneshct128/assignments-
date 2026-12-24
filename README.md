@@ -1,68 +1,112 @@
-# Networking_Assignments
-Cisco Packet Tracer networking practicals, including network topologies, router and switch configurations, IP addressing, client-server communication, and network connectivity testing.
+# Cisco Packet Tracer Assignments
 
-# Cisco Packet Tracer Labs
+| Assignment | File | Topic |
+|---|---|---|
+| 1 | `assignment_1.pkt` | Connecting two LANs with a router |
+| 2 | `assignment_2.pkt` | Basic LAN with one switch |
 
-## Assignment 1: Router and Switch Network Topology
+Both files were saved with Cisco Packet Tracer 9.2.
 
-### Network Devices
-- 1 Cisco 2911 Router
-- 2 Cisco 2960 Switches
-- 4 PCs
+---
 
-### Network Configuration
-
-| Device | IP Address |
-|---|---|
-| PC0 | 192.168.1.2 |
-| PC1 | 192.168.1.3 |
-| PC2 | 192.168.2.2 |
-| PC3 | 192.168.2.3 |
-
-### Subnet Mask
-255.255.255.0
-
-### Router Interfaces
-- G0/0: 192.168.1.1
-- G0/2: 192.168.2.1
+## Assignment 1: Connecting Two LANs with a Router
 
 ### Objective
-To establish communication between four PCs connected through two switches using a Cisco router.
+Connect two different networks through a router so that hosts in one can communicate with hosts in the other.
 
-### Testing
-Network connectivity was verified using the ping command.
+### Devices
+- 1 Cisco 2911 router
+- 2 Cisco 2960-24TT switches
+- 4 PCs
+- Copper straight-through cables
 
-### Result
-Successfully established communication between all four PCs across two different networks.
+### Topology
+```
+PC0 ─┐                                  ┌─ PC2
+     ├─ Switch0 ─── Router0 ─── Switch1 ─┤
+PC1 ─┘          Gi0/1       Gi0/2       └─ PC3
+```
 
-### Software
-Cisco Packet Tracer
+### Connections
+| From | Port | To | Port |
+|---|---|---|---|
+| PC0 | Fa0 | Switch0 | Fa0/1 |
+| PC1 | Fa0 | Switch0 | Fa0/2 |
+| Switch0 | Gi0/1 | Router0 | Gi0/1 |
+| Router0 | Gi0/2 | Switch1 | Gi0/2 |
+| PC2 | Fa0 | Switch1 | Fa0/1 |
+| PC3 | Fa0 | Switch1 | Fa0/2 |
 
+### IP Addressing
+| Device | Interface | IP Address | Subnet Mask | Default Gateway |
+|---|---|---|---|---|
+| Router0 | Gi0/1 | 192.168.1.1 | 255.255.255.0 | - |
+| Router0 | Gi0/2 | 192.168.2.1 | 255.255.255.0 | - |
+| PC0 | Fa0 | 192.168.1.2 | 255.255.255.0 | 192.168.1.1 |
+| PC1 | Fa0 | 192.168.1.3 | 255.255.255.0 | 192.168.1.1 |
+| PC2 | Fa0 | 192.168.2.2 | 255.255.255.0 | 192.168.2.1 |
+| PC3 | Fa0 | 192.168.2.3 | 255.255.255.0 | 192.168.2.1 |
 
-# Assignment 2: Client-Server Communication Using Cisco Packet Tracer
+### Router Configuration
+```
+enable
+configure terminal
+interface GigabitEthernet0/1
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+ exit
+interface GigabitEthernet0/2
+ ip address 192.168.2.1 255.255.255.0
+ no shutdown
+ end
+copy running-config startup-config
+```
 
-## Aim
-To establish communication between a server and a client using a network switch in Cisco Packet Tracer.
+No routing protocol or static route is needed, because both networks are directly connected to the router.
 
-## Requirements
-- 1 Cisco 2960 Switch
+### Verification
+From PC0, open **Desktop > Command Prompt** and run:
+```
+ping 192.168.1.3
+ping 192.168.2.2
+```
+Both should receive replies. The first packet may time out while ARP resolves.
+
+---
+
+## Assignment 2: Basic LAN with One Switch
+
+### Objective
+Connect two PCs through a switch and test communication within the same network.
+
+### Devices
+- 1 Cisco 2960-24TT switch
 - 2 PCs
-- 2 Copper Straight-Through cables
+- Copper straight-through cables
 
-## IP Configuration
+### Topology
+```
+PC0 ─── Switch0 ─── PC1
+```
 
-| Device | IP Address | Subnet Mask |
-|---|---|---|
-| PC0 (Server) | 192.168.10.1 | 255.255.255.0 |
-| PC1 (Client) | 192.168.10.2 | 255.255.255.0 |
+### Connections and IP Addressing
+| PC | Switch Port | IP Address | Subnet Mask |
+|---|---|---|---|
+| PC0 | Fa0/1 | 192.168.10.1 | 255.255.255.0 |
+| PC1 | Fa0/2 | 192.168.10.2 | 255.255.255.0 |
 
-## Procedure
-1. Place one switch and two PCs in Cisco Packet Tracer.
-2. Connect both PCs to the switch using Copper Straight-Through cables.
-3. Configure static IP addresses for both PCs.
-4. Open the command prompt on the client PC.
-5. Use the ping command to communicate with the server.
-6. Repeat the test from the server to the client.
+No default gateway is needed, because both PCs are in the same network. The switch uses its default configuration (VLAN 1).
 
-## Result
-Successfully established bidirectional network communication between the server and client using a Cisco 2960 switch. Connectivity was verified using the ping command.
+### Verification
+From PC0, run:
+```
+ping 192.168.10.2
+```
+PC1 should reply.
+
+---
+
+## How to Open
+1. Install Cisco Packet Tracer (9.2 or later is recommended).
+2. Download the `.pkt` file.
+3. Open it using **File > Open** and wait for the link lights to turn green.
